@@ -19,14 +19,30 @@ const rights=cfg.legalReviewed===true&&cfg.acceptRights===true?approvedBrevo(cfg
 const safeVideoNote=t.video[3];
 const f=t.form,q=t.feedback;
 const validateMap=cfg.verifiedMap===true&&cfg.mapSource==="atlas-map.webp";
-const images=[{src:"atlas-hero.webp",w:1024,h:444,text:t.shots[3]},{src:"atlas-poster.webp",w:952,h:615,text:t.shots[4]}];
+const clientHome={
+ ru:["Главный экран Atlas Client","Здесь можно подключить агента и открыть журнал. Кадр из демонстрации на тестовом стенде."],
+ en:["Atlas Client home screen","Connect an agent and open its activity log here. Frame from a test-environment demo."],
+ cs:["Hlavní obrazovka Atlas Client","Zde můžete připojit agenta a otevřít protokol. Záběr z ukázky v testovacím prostředí."]
+}[l];
+const images=[{src:"atlas-client-home.webp",w:800,h:948,text:clientHome},{src:"atlas-hero.webp",w:1024,h:444,text:t.shots[3]},{src:"atlas-poster.webp",w:952,h:615,text:t.shots[4]}];
 if(validateMap)images.push({src:"atlas-map.webp",w:cfg.mapWidth||1130,h:cfg.mapHeight||650,text:t.shots[5]});
 const nav=langs.map(k=>'<a href="./'+pages[k]+'" hreflang="'+k+'" lang="'+k+'"'+(l===k?' aria-current="page"':'')+'>'+({ru:"RU",en:"EN",cs:"CZ"}[k])+'</a>').join("");
 const terms="./terms-"+l+".html", privacy="./privacy-"+l+".html";
 
 const linkedTerms='<div class="link-row subtle"><a href="'+terms+'">'+esc(f[8])+'</a><a href="'+privacy+'">'+esc(f[9])+'</a></div>';
 const onlyNative=apply?'<form id="signup-form" method="post" action="'+esc(apply)+'" autocomplete="off"><div class="form-grid"><label class="field"><span>'+esc(f[1])+' *</span><input type="text" name="EA_APP_ALIAS" maxlength="200" required></label><label class="field"><span>'+esc(f[2])+' *</span><input type="email" name="EMAIL" maxlength="200" required></label></div><div class="check"><input id="signup-agree" type="checkbox" name="EA_APP_ACCEPT_TERMS" value="1" required><label for="signup-agree">'+esc(f[3])+'</label></div>'+linkedTerms+'<input type="text" name="email_address_check" value="" class="sib-hp" autocomplete="off" tabindex="-1" aria-hidden="true"><input type="hidden" name="locale" value="en"><input type="hidden" name="html_type" value="simple"><div class="actions"><button type="submit" class="btn primary">'+esc(f[4])+'</button></div></form>':'<p class="info" id="signup-closed">'+esc(f[6])+'</p>'+linkedTerms;
-const fallback=hostedApply?'<p class="subtle"><a href="'+esc(hostedApply)+'" rel="noopener noreferrer" target="_blank">'+esc(f[7])+'</a></p>':"";
+const receiptCopy={
+ ru:["Отправляем заявку…","Спасибо! Ваша заявка на тестирование ARGUS Atlas получена.","Проверьте электронную почту. Письмо с подтверждением может прийти через несколько минут. Заявку рассмотрит администратор.","Не удалось отправить заявку. Проверьте данные и попробуйте ещё раз.","Не удалось подтвердить отправку. Проверьте почту, включая спам. Если подтверждение уже пришло, повторно отправлять заявку не нужно."],
+ en:["Submitting your application…","Thank you! Your ARGUS Atlas testing application was received.","Check your email. The confirmation may take a few minutes. An administrator will review your application.","The application was not submitted. Check the details and try again.","We could not confirm submission. Check your email, including spam. If the confirmation arrived, do not submit again."],
+ cs:["Odesíláme přihlášku…","Děkujeme! Vaši přihlášku k testování ARGUS Atlas jsme přijali.","Zkontrolujte e-mail. Potvrzení může dorazit za několik minut. Přihlášku posoudí správce.","Přihlášku se nepodařilo odeslat. Zkontrolujte údaje a zkuste to znovu.","Odeslání se nepodařilo potvrdit. Zkontrolujte e-mail včetně spamu. Pokud vám potvrzení přišlo, přihlášku znovu neodesílejte."]
+}[l];
+const receiptDesign={
+ ru:["Спасибо за вашу заявку!","Вы успешно подали заявку на закрытое тестирование ARGUS Atlas.","Статус заявки","На рассмотрении","Проверьте электронную почту. Если заявку одобрят, мы пришлём приглашение и инструкции.","Вернуться на главную"],
+ en:["Thank you for applying!","You’ve applied to the ARGUS Atlas closed test.","Application status","Under review","Check your email. If your application is approved, we’ll send you an invitation and instructions.","Back to the homepage"],
+ cs:["Děkujeme za přihlášku!","Přihlásili jste se do uzavřeného testování ARGUS Atlas.","Stav přihlášky","Posuzuje se","Zkontrolujte e-mail. Pokud přihlášku schválíme, pošleme vám pozvánku a pokyny.","Zpět na úvodní stránku"]
+}[l];
+const signupNotice=apply?'<div id="signup-status" role="status" aria-live="polite"></div><div id="signup-receipt" class="signup-receipt" tabindex="-1" aria-labelledby="signup-thanks" hidden><div class="receipt-brand"><img src="./atlas-favicon.svg" alt="" width="24" height="24">ARGUS ATLAS</div><div class="receipt-check" aria-hidden="true">✓</div><h2 id="signup-thanks">'+esc(receiptDesign[0])+'</h2><p class="receipt-intro">'+esc(receiptDesign[1])+'</p><div class="receipt-badge"><span>'+esc(receiptDesign[2])+'</span><strong>'+esc(receiptDesign[3])+'</strong></div>'+p(receiptDesign[4])+btn("#hero",receiptDesign[5],"primary receipt-back")+'</div>':"";
+const fallback=hostedApply?'<p id="signup-fallback" class="subtle"><a href="'+esc(hostedApply)+'" rel="noopener noreferrer" target="_blank">'+esc({ru:"Не получается отправить заявку?",en:"Having trouble submitting your application?",cs:"Nedaří se vám odeslat přihlášku?"}[l])+'</a></p>':"";
 const gallery='<div class="gallery '+(images.length===3?"three":"two")+'">'+images.map((a,i)=>'<figure class="shot"><button type="button" class="gallery-trigger" data-index="'+i+'" aria-label="'+esc(t.shots[1]+": "+a.text[0])+'"><img loading="lazy" decoding="async" src="./'+a.src+'" alt="'+esc(a.text[0])+'" width="'+a.w+'" height="'+a.h+'"></button><figcaption><b>'+esc(a.text[0])+'</b>'+esc(a.text[1])+'</figcaption></figure>').join("")+'</div><dialog class="dialog" id="zoom" aria-labelledby="zoom-label"><form method="dialog"><button class="btn" aria-label="'+esc(t.shots[2])+'">'+esc(t.shots[2])+'</button></form><img alt=""><p id="zoom-label"></p></dialog>';
 const feedbackKeys=["name","email","install","connect","log","demo","clarity","usefulness","issue","improvement","continue"];
 function feedbackField(k,i){
@@ -39,18 +55,50 @@ function feedbackField(k,i){
 const feedback='<details class="disclosure" id="feedback"><summary>'+esc(q[0])+'</summary><div class="panel">'+p(q[1])+p(q[2])+'<form id="feedback-form" autocomplete="off"><div class="form-grid">'+feedbackKeys.map(feedbackField).join("")+'</div><div class="actions"><button class="btn" id="feedback-download" type="button">'+esc(q[3])+'</button></div><div role="status" id="feedback-status"></div></form></div></details>';
 const app=document.getElementById("app");
 app.innerHTML='<a class="skip" href="#main">'+esc(t.skip)+'</a><header><div class="wrap"><a class="brand" translate="no" href="'+home+'" aria-label="'+esc(t.home)+'"><img src="./atlas-favicon.svg" alt="" width="26" height="26"><span>ARGUS ATLAS</span></a><nav class="nav" aria-label="Atlas">'+['how','programme','faq'].map((k,i)=>'<a href="#'+k+'">'+esc(t.nav[i])+'</a>').join("")+'</nav><nav class="langs" aria-label="RU / EN / CZ">'+nav+'</nav></div></header>'+
- '<main id="main"><section class="hero" id="hero"><div class="wrap hero-grid"><div><p class="eyebrow">'+esc(t.heroLabel)+'</p><p class="badge">'+esc(t.date)+'</p><h1>'+esc(t.title)+'</h1><p class="lead">'+esc(t.subtitle)+'</p><p class="hero-note">'+esc(t.lead)+'</p><div class="actions">'+btn("#apply",t.cta,"primary")+btn("#demo",t.look)+'</div><ul class="chips">'+t.chips.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul><p class="subtle">' +esc(t.siteDate)+'</p></div><figure class="shot"><div class="shot-top"><b>ATLAS / PROOF</b><span>'+esc(t.status)+'</span></div><img src="./atlas-hero.webp" alt="'+esc(t.heroAlt)+'" width="1024" height="444"><figcaption>'+esc(t.heroNote)+'</figcaption></figure></div></section>'+
- section("how",lead(t.how[0],t.how[1])+'<ol class="proof">'+t.how[2].map((c,i)=>'<li><b>0'+(i+1)+'</b>'+esc(c)+'</li>').join("")+'</ol>')+
+ '<main id="main"><section class="hero" id="hero"><div class="wrap hero-grid"><div><p class="eyebrow">'+esc(t.heroLabel)+'</p><p class="badge">'+esc(t.date)+'</p><h1>'+esc(t.title)+'</h1><p class="lead">'+esc(t.subtitle)+'</p><p class="hero-note">'+esc(t.lead)+'</p><div class="actions">'+btn("#apply",t.cta,"primary")+btn("#demo",t.look)+'</div><ul class="chips">'+t.chips.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul><p class="subtle">' +esc(t.siteDate)+'</p></div><figure class="shot"><div class="shot-top"><b>ATLAS CLIENT</b><span>'+esc(clientHome[0])+'</span></div><img class="hero-client-home" src="./atlas-client-home.webp" alt="'+esc(clientHome[0])+'" width="800" height="948"><figcaption>'+esc(clientHome[1])+'</figcaption></figure></div></section>'+
+ section("how",lead(t.how[0],t.how[1])+'<ol class="proof proof-compact">'+t.how[2].map((c,i)=>'<li><b>0'+(i+1)+'</b>'+esc(c)+'</li>').join("")+'</ol>')+
  section("demo",lead(t.video[0],t.video[1])+'<div class="video-stage"><div class="video-shell" id="video-shell"><img id="video-poster" src="./atlas-demo-cover.webp" alt="" width="540" height="960" loading="lazy"><video id="video" playsinline controls muted preload="none" aria-label="'+esc(t.video[0])+'" hidden></video><button type="button" id="video-load" class="btn primary video-load">'+esc(t.video[2])+'</button></div><p class="subtle" id="video-consent">'+esc(safeVideoNote)+'</p><div class="media-controls"><button type="button" class="btn" id="video-sound" hidden>'+esc(t.video[4])+'</button><button type="button" class="btn" id="video-full" hidden>'+esc(t.video[6])+'</button><a class="btn" href="'+videoSource+'" target="_blank" rel="noopener noreferrer">'+esc(t.video[7])+'</a></div><p class="status" id="video-status" aria-live="polite"></p></div>',"alt video-section")+
  section("gallery",lead(t.shots[0])+gallery)+
  section("benefits",lead(t.cards[0])+tiles(t.cards.slice(1),"four"),"alt")+
  section("programme",lead(t.path[0])+tiles(t.path.slice(1),"four"))+
  section("tasks",'<div class="panel">'+lead(t.tasks[0],t.tasks[1])+'<ol class="list">'+t.tasks[2].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></div>',"alt")+
- section("apply",'<div class="panel form-area" aria-label="'+esc(f[0])+'">'+lead(f[0])+onlyNative+fallback+'<p class="subtle">'+esc(f[5])+'</p><p class="subtle">'+esc(f[10])+'</p></div>')+
+ section("apply",'<div class="panel form-area" aria-label="'+esc(f[0])+'">'+lead(f[0])+onlyNative+signupNotice+fallback+'<p id="signup-explain" class="subtle">'+esc(f[5])+'</p><p class="subtle">'+esc(f[10])+'</p></div>')+
  section("tester-feedback",feedback,"alt")+
  section("faq",lead(t.faq[0])+'<div class="faq">'+t.faq.slice(1).map(([a,b])=>'<details><summary>'+esc(a)+'</summary>'+p(b)+'</details>').join("")+'</div>')+
  section("data-rights",'<div class="panel">'+lead(t.rightsTitle,t.rights)+(rights?btn("./rights-"+l+".html",t.rightsLink):p(t.rightsClosed))+'</div>',"alt")+
  '</main><footer class="contact"><div class="wrap"><div class="link-row"><span>'+esc(t.owner)+'</span><a href="'+privacy+'">'+esc(f[9])+'</a><a href="'+terms+'">'+esc(f[8])+'</a><a href="'+contact+'" target="_blank" rel="noopener noreferrer">'+esc(t.contact)+'</a><a href="'+home+'">'+esc(t.home)+'</a></div><small>'+esc(t.contactWarn)+'</small></div></footer><div class="sticky" id="sticky" hidden>'+btn("#apply",t.cta,"primary")+'</div>';
+const signup=document.getElementById("signup-form");
+if(signup){
+ const submit=signup.querySelector('button[type="submit"]'), status=document.getElementById("signup-status"), receipt=document.getElementById("signup-receipt");
+ let pendingSignup=false, completedSignup=false;
+ signup.addEventListener("submit",async event=>{
+  if(!window.fetch||!window.FormData||!window.AbortController)return;
+  event.preventDefault();
+  if(pendingSignup||completedSignup)return;
+  const name=signup.elements.namedItem("EA_APP_ALIAS");
+  name.value=name.value.trim();
+  if(!signup.reportValidity())return;
+  pendingSignup=true;submit.disabled=true;
+  signup.setAttribute("aria-busy","true");status.textContent=receiptCopy[0];
+  const timeout=new AbortController(), timer=setTimeout(()=>timeout.abort(),18000);
+  try{
+   const url=new URL(apply);url.searchParams.set("isAjax","1");
+   const data=new FormData(signup);data.delete("html_type");
+   const response=await fetch(url,{method:"POST",body:data,credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:timeout.signal});
+   if(!response.ok||!(response.headers.get("content-type")||"").includes("application/json"))throw new Error("unconfirmed");
+   const result=await response.json();
+   if(result?.success===false){status.textContent=receiptCopy[3];return;}
+   if(result?.success!==true)throw new Error("unconfirmed");
+   completedSignup=true;
+   signup.reset();signup.hidden=true;status.textContent="";signup.closest(".form-area")?.classList.add("confirmed");
+   document.getElementById("signup-explain")?.setAttribute("hidden","");
+   document.getElementById("signup-fallback")?.setAttribute("hidden","");
+   receipt.hidden=false;receipt.focus();
+   receipt.scrollIntoView({block:"center",behavior:"instant"});
+  }catch{status.textContent=receiptCopy[4];}
+  finally{clearTimeout(timer);pendingSignup=false;submit.disabled=completedSignup;signup.removeAttribute("aria-busy");}
+ });
+}
 const video=document.getElementById("video"), load=document.getElementById("video-load"), shell=document.getElementById("video-shell"),
 poster=document.getElementById("video-poster"), sound=document.getElementById("video-sound"), full=document.getElementById("video-full"), videoStatus=document.getElementById("video-status");
 let mediaLoaded=false, requested=false, seenEnough=false;
